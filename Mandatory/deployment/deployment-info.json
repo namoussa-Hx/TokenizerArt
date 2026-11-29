@@ -1,0 +1,11 @@
+{
+  "network": "Ethereum Sepolia",
+  "chainId": 11155111,
+  "contractName": "TokenizeArt",
+  "contractAddress": "0xE30F1bD061a18dBDd36f84A7047382fCf93F612c",
+  "deployer": "0xcF3a8A3E151a925E4573A2Af3fd78Eaf7B4FfcCF",
+  "transactionHash": "0x9bae4557874c3f1ccc4ea1e193a929c6c29bd8060014c515000540b33653385a",
+  "blockNumber": 12238568,
+  "explorerUrl": "https://sepolia.etherscan.io/address/0xE30F1bD061a18dBDd36f84A7047382fCf93F612c",
+  "deployedAt": "2026-11-29T18:47:25.135Z"
+}

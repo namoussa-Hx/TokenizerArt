@@ -1,0 +1,38 @@
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Hardhat generated files
+artifacts/
+cache/
+
+# Frontend generated files
+frontend/dist/
+
+# Testing
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+node_modules/
+artifacts/
+cache/
+.env
+coverage/

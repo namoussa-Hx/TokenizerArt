@@ -1,0 +1,21 @@
+
+{
+  "name": "tokenizeart",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:sepolia": "hardhat run deployment/deploy.js --network sepolia",
+    "mint:sepolia": "hardhat run mint/mint.js --network sepolia",
+    "check:sepolia": "hardhat run scripts/check-nft.js --network sepolia"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.17"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.1.0"
+  }
+}
