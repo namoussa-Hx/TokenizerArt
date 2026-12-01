@@ -6,17 +6,16 @@
 
 # Dependencies
 node_modules/
-frontend/node_modules/
 
 # Hardhat generated files
-artifacts/
-cache/
+**/artifacts/
+**/cache/
 
 # Frontend generated files
-frontend/dist/
+**/dist/
 
 # Testing
-coverage/
+**/coverage/
 
 # Logs
 *.log
@@ -30,9 +29,3 @@ Thumbs.db
 *.tmp
 *.temp
 *.bak
-
-node_modules/
-artifacts/
-cache/
-.env
-coverage/

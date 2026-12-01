@@ -1,110 +1,75 @@
 
-const CONTRACT_ADDRESS = "0x13ec6f9F139EC185c9fD266E324c9cdfC789F8FD";
+const CONTRACT_ADDRESS = "0xCE8328aCE56DbF2Bd61dDeF60E646BC2Ac7e30d1";
+
 const SEPOLIA_CHAIN_ID = 11155111n;
 
 const ABI = [
   "function owner() view returns (address)",
-  "function minted() view returns (bool)",
-  "function mint() external",
-  "function ownerOf(uint256 tokenId) view returns (address)",
-  "function tokenURI(uint256 tokenId) view returns (string)"
+  "function mintNFT(address recipient)"
 ];
 
-const connectButton = document.getElementById("connectButton");
-const mintButton = document.getElementById("mintButton");
-const walletLabel = document.getElementById("wallet");
-const ownerLabel = document.getElementById("nftOwner");
-const statusLabel = document.getElementById("status");
-const transactionLink = document.getElementById("transactionLink");
-const artwork = document.getElementById("artwork");
+const $ = (id) => document.getElementById(id);
+
+const connectButton = $("connectButton");
+const mintButton = $("mintButton");
+const recipientInput = $("recipientAddress");
+const status = $("status");
+const walletLabel = $("wallet");
 
 let provider;
 let signer;
 let contract;
 let walletAddress;
-let isMinted = false;
-let isContractOwner = false;
+let contractOwner;
 
 function setStatus(message) {
-  statusLabel.textContent = message;
+  status.textContent = message;
 }
 
-function shortenAddress(address) {
+function shorten(address) {
   return `${address.slice(0, 6)}...${address.slice(-4)}`;
 }
 
-function showError(error) {
-  setStatus(
-    error.shortMessage ||
-    error.reason ||
-    error.message ||
-    "Something went wrong."
-  );
-}
+function updateMintButton() {
+  const isOwner =
+    walletAddress &&
+    contractOwner &&
+    walletAddress.toLowerCase() === contractOwner.toLowerCase();
 
-artwork.addEventListener("error", () => {
-  setStatus("Could not load the Eagle artwork.");
-});
-
-async function checkNFT() {
-  if (!contract) return;
-
-  try {
-    const [minted, contractOwner] = await Promise.all([
-      contract.minted(),
-      contract.owner()
-    ]);
-
-    isMinted = minted;
-
-    isContractOwner =
-      walletAddress?.toLowerCase() === contractOwner.toLowerCase();
-
-    if (isMinted) {
-      const tokenOwner = await contract.ownerOf(0);
-
-      ownerLabel.textContent = shortenAddress(tokenOwner);
-
-      mintButton.disabled = true;
-      mintButton.textContent = "NFT ALREADY MINTED";
-
-      setStatus("The Eternal Eagle has been minted successfully.");
-    } else {
-      ownerLabel.textContent = "Not minted";
-
-      mintButton.disabled = !isContractOwner;
-      mintButton.textContent = isContractOwner
-        ? "Mint The Eternal Eagle"
-        : "Owner only";
-
-      setStatus(
-        isContractOwner
-          ? "You can mint this NFT."
-          : "Only the contract owner can mint this NFT."
-      );
-    }
-  } catch (error) {
-    showError(error);
-  }
+  mintButton.disabled = !isOwner;
 }
 
 async function connectWallet() {
   try {
     if (!window.ethereum) {
-      throw new Error("MetaMask is not installed.");
+      throw new Error("Please install MetaMask.");
+    }
+
+    if (!ethers.isAddress(CONTRACT_ADDRESS)) {
+      throw new Error("Please configure the contract address.");
     }
 
     connectButton.disabled = true;
-    setStatus("Connecting to MetaMask...");
+    setStatus("Connecting wallet...");
 
     provider = new ethers.BrowserProvider(window.ethereum);
 
     await provider.send("eth_requestAccounts", []);
 
-    const network = await provider.getNetwork();
+    let network = await provider.getNetwork();
 
     if (network.chainId !== SEPOLIA_CHAIN_ID) {
-      throw new Error("Please switch MetaMask to Ethereum Sepolia.");
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: "0xaa36a7" }]
+      });
+
+      provider = new ethers.BrowserProvider(window.ethereum);
+      network = await provider.getNetwork();
+    }
+
+    if (network.chainId !== SEPOLIA_CHAIN_ID) {
+      throw new Error("Please switch to Ethereum Sepolia.");
     }
 
     signer = await provider.getSigner();
@@ -116,13 +81,21 @@ async function connectWallet() {
       signer
     );
 
-    walletLabel.textContent = shortenAddress(walletAddress);
+    contractOwner = await contract.owner();
+
+    walletLabel.textContent = shorten(walletAddress);
     connectButton.textContent = "Wallet Connected";
 
-    await checkNFT();
+    updateMintButton();
+
+    if (walletAddress.toLowerCase() !== contractOwner.toLowerCase()) {
+      setStatus("Only the contract owner can mint NFTs.");
+    } else {
+      setStatus("Wallet connected successfully.");
+    }
 
   } catch (error) {
-    showError(error);
+    setStatus(error.shortMessage || error.message);
   } finally {
     connectButton.disabled = false;
   }
@@ -130,48 +103,37 @@ async function connectWallet() {
 
 async function mintNFT() {
   try {
-    if (!contract || !walletAddress) {
+    if (!contract) {
       throw new Error("Connect your wallet first.");
     }
 
-    if (isMinted) {
-      throw new Error("This NFT has already been minted.");
+    const recipient = recipientInput.value.trim();
+
+    if (!ethers.isAddress(recipient)) {
+      throw new Error("Enter a valid 0x address.");
     }
 
-    if (!isContractOwner) {
+    if (walletAddress.toLowerCase() !== contractOwner.toLowerCase()) {
       throw new Error("Only the contract owner can mint.");
     }
 
     mintButton.disabled = true;
-    transactionLink.textContent = "";
-
     setStatus("Confirm the transaction in MetaMask...");
 
-    const transaction = await contract.mint();
-
-    transactionLink.href =
-      `https://sepolia.etherscan.io/tx/${transaction.hash}`;
-
-    transactionLink.textContent = "View transaction on Etherscan";
+    const transaction = await contract.mintNFT(recipient);
 
     setStatus("Transaction submitted. Waiting for confirmation...");
 
-    const receipt = await transaction.wait();
+    await transaction.wait();
 
-    if (receipt.status !== 1) {
-      throw new Error("The mint transaction failed.");
-    }
+    setStatus(`NFT successfully minted to ${shorten(recipient)}.`);
 
-    await checkNFT();
-
-    setStatus("The Eternal Eagle was minted successfully!");
+    recipientInput.value = "";
 
   } catch (error) {
-    showError(error);
+    setStatus(error.shortMessage || error.reason || error.message);
   } finally {
-    if (!isMinted) {
-      mintButton.disabled = !isContractOwner;
-    }
+    updateMintButton();
   }
 }
 
@@ -179,11 +141,6 @@ connectButton.addEventListener("click", connectWallet);
 mintButton.addEventListener("click", mintNFT);
 
 if (window.ethereum) {
-  window.ethereum.on("chainChanged", () => {
-    window.location.reload();
-  });
-
-  window.ethereum.on("accountsChanged", () => {
-    window.location.reload();
-  });
+  window.ethereum.on("accountsChanged", () => location.reload());
+  window.ethereum.on("chainChanged", () => location.reload());
 }

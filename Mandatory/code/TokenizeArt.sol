@@ -7,7 +7,7 @@ import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
 contract TokenizeArt is ERC721URIStorage {
     // IPFS URI of the NFT metadata JSON.
     string private constant TOKEN_URI =
-        "ipfs://bafkreiaqv56oxj5z5dly3mutatt6ijgjsrf52ipkozieh2o6tsdihtl5x4";
+        "ipfs://bafkreidwense3uvba6hl57vzjdpqiyqjxacdosnxxlex6ne6opdo4pefze";
 
     // Wallet that deploys the contract.
     address public immutable owner;

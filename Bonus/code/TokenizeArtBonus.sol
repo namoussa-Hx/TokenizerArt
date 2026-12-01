@@ -1,55 +1,143 @@
+
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Base64.sol";
 
-contract TokenizeArtBonus is ERC721 {
-    address public immutable owner;
-    bool public minted;
+contract ImageChunk {
+    constructor(bytes memory data) {
+        assembly {
+            return(add(data, 0x20), mload(data))
+        }
+    }
+}
 
-    constructor() ERC721("42: The Eternal Eagle - Inscription", "EAGLE42") {
-        owner = msg.sender;
+contract TokenizeArtBonus is ERC721, Ownable {
+    address[] private imageChunks;
+    uint256 public imageSize;
+
+    string public artist;
+    string public artworkTitle;
+    string public description;
+
+    bool public inscriptionComplete;
+    uint256 private nextTokenId;
+
+    uint256 public constant MAX_CHUNK_SIZE = 24000;
+
+    constructor(
+        string memory artist_,
+        string memory title_,
+        string memory description_
+    )
+        ERC721("TokenizeArt", "TART")
+        Ownable(msg.sender)
+    {
+        artist = artist_;
+        artworkTitle = title_;
+        description = description_;
     }
 
-    function mint() external {
-        require(msg.sender == owner, "Only owner can mint");
-        require(!minted, "Already minted");
-        minted = true;
-        _safeMint(owner, 0);
+    function storeImageChunk(bytes calldata data) external onlyOwner {
+        require(!inscriptionComplete, "Inscription already complete");
+        require(data.length > 0, "Empty image chunk");
+        require(data.length <= MAX_CHUNK_SIZE, "Chunk too large");
+
+        ImageChunk chunk = new ImageChunk(data);
+
+        imageChunks.push(address(chunk));
+        imageSize += data.length;
     }
 
-    function tokenURI(uint256 tokenId) public view override returns (string memory) {
+    function finalizeInscription() external onlyOwner {
+        require(!inscriptionComplete, "Already finalized");
+        require(imageSize > 0, "Image not uploaded");
+
+        inscriptionComplete = true;
+    }
+
+    function mintNFT(address recipient) external onlyOwner {
+        require(inscriptionComplete, "Inscription not complete");
+        require(recipient != address(0), "Invalid recipient");
+
+        uint256 tokenId = nextTokenId;
+        nextTokenId++;
+
+        _safeMint(recipient, tokenId);
+    }
+
+    function getImage() public view returns (bytes memory) {
+        bytes memory image = new bytes(imageSize);
+        uint256 offset = 0;
+
+        for (uint256 i = 0; i < imageChunks.length; i++) {
+            address chunkAddress = imageChunks[i];
+
+            uint256 chunkSize;
+            assembly {
+                chunkSize := extcodesize(chunkAddress)
+            }
+
+            assembly {
+                extcodecopy(
+                    chunkAddress,
+                    add(add(image, 0x20), offset),
+                    0,
+                    chunkSize
+                )
+            }
+
+            offset += chunkSize;
+        }
+
+        return image;
+    }
+
+    function tokenURI(uint256 tokenId)
+        public
+        view
+        override
+        returns (string memory)
+    {
         require(_ownerOf(tokenId) != address(0), "Token does not exist");
+        require(inscriptionComplete, "Inscription not complete");
 
-        // The SVG and JSON are returned as Base64 data URIs.
-        // This compact SVG inscription is stored in the contract source code.
-        string memory svg = string.concat(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">',
-            '<rect width="800" height="800" fill="#071426"/>',
-            '<circle cx="400" cy="350" r="270" fill="none" stroke="#20bfff" stroke-width="9"/>',
-            '<path d="M150 340 L300 180 L400 270 L500 180 L650 340 L540 320 L400 430 L260 320Z" fill="#dcecff" stroke="#f3c879" stroke-width="9"/>',
-            '<path d="M400 275 L365 350 L400 330 L435 350Z" fill="#e9b85c"/>',
-            '<text x="400" y="590" text-anchor="middle" font-family="monospace" font-size="220" font-weight="bold" fill="#f4f0df">42</text>',
-            '<text x="400" y="675" text-anchor="middle" font-family="monospace" font-size="30" letter-spacing="8" fill="#20bfff">ETERNAL EAGLE</text>',
-            '</svg>'
-        );
+        string memory imageBase64 = Base64.encode(getImage());
 
-        string memory image = string.concat(
-            "data:image/svg+xml;base64,",
-            Base64.encode(bytes(svg))
+        string memory imageURI = string.concat(
+            "data:image/webp;base64,",
+            imageBase64
         );
 
         string memory json = string.concat(
-            '{"name":"42: The Eternal Eagle - On-chain Inscription",',
-            '"description":"A one-of-one 42 artwork inscription. Its SVG image and metadata are encoded directly in the token URI on Ethereum Sepolia.",',
-            '"image":"', image, '",',
-            '"artist":"namoussa"}'
+            '{"name":"',
+            artworkTitle,
+            ' #42","description":"',
+            description,
+            '","artist":"',
+            artist,
+            '","image":"',
+            imageURI,
+            '"}'
         );
 
         return string.concat(
             "data:application/json;base64,",
             Base64.encode(bytes(json))
         );
+    }
+
+    function getImageChunkCount() external view returns (uint256) {
+        return imageChunks.length;
+    }
+
+    function getImageChunk(uint256 index) external view returns (address) {
+        return imageChunks[index];
+    }
+
+    function totalSupplyMinted() external view returns (uint256) {
+        return nextTokenId;
     }
 }

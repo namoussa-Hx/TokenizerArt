@@ -1,5 +1,10 @@
 require("@nomicfoundation/hardhat-toolbox");
-require("dotenv").config();
+const path = require("path");
+
+require("dotenv").config({
+  path: path.resolve(__dirname, "../.env"),
+});
+
 const key = process.env.PRIVATE_KEY || "";
 module.exports = {
   solidity: "0.8.24",

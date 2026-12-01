@@ -4,7 +4,7 @@ const { ethers } = require("hardhat");
 
 describe("TokenizeArt", function () {
   const METADATA_URI =
-    "ipfs://bafkreiaqv56oxj5z5dly3mutatt6ijgjsrf52ipkozieh2o6tsdihtl5x4";
+    "ipfs://bafkreidwense3uvba6hl57vzjdpqiyqjxacdosnxxlex6ne6opdo4pefze";
 
   async function deployTokenizeArt() {
     const [artist, other] = await ethers.getSigners();

@@ -6,138 +6,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#100d20">
 
-  <title>The Eternal Eagle | TokenizeArt</title>
+  <title>TokenizeArt</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  >
-
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/style.css">
 </head>
 
 <body>
   <main class="container">
 
-    <header class="page-header">
-      <div class="brand">
-        <span class="brand-symbol">✳</span>
-        TOKENIZE<span class="brand-divider">//</span>ART
-      </div>
-
-      <div class="network">
-        <span class="network-dot"></span>
-        ETHEREUM SEPOLIA
-      </div>
+    <header>
+      <h2>TOKENIZE<span>//</span>ART</h2>
+      <p>ETHEREUM SEPOLIA</p>
     </header>
 
-    <section class="hero">
+    <section class="nft-card">
 
-      <div class="hero-heading">
-        <p class="eyebrow">TOKENIZEART · ERC-721</p>
-        <h1>The Eternal Eagle</h1>
-        <p class="subtitle">
-          A symbol of freedom. A tribute to the spirit of 42.
-        </p>
+      <div class="artwork">
+        <img src="/Eagle.png" alt="Eagle NFT">
       </div>
 
-      <section class="nft-card">
+      <div class="mint-panel">
 
-        <div class="artwork-container">
-          <img
-            id="artwork"
-            src="/Eagle.png"
-            alt="The Eternal Eagle NFT artwork"
-          >
-        </div>
+        <h1>The Eternal Eagle</h1>
 
-        <div class="details">
+        <button id="connectButton" class="connect-button">
+          Connect Wallet
+        </button>
 
-          <p class="eyebrow">NFT COLLECTION</p>
+        <p id="wallet">Not connected</p>
 
-          <h2>The Eternal Eagle #1</h2>
+        <input
+          type="text"
+          id="recipientAddress"
+          placeholder="0x address"
+          autocomplete="off"
+        >
 
-          <p class="description">
-            An original digital artwork created for the TokenizeArt project.
-          </p>
+        <button id="mintButton" class="mint-button" disabled>
+          Mint NFT
+        </button>
 
-          <div class="nft-information">
-            <div>
-              <span>ARTIST</span>
-              <strong>namoussa</strong>
-            </div>
+        <p id="status" role="status" aria-live="polite">
+          Connect your wallet to begin.
+        </p>
 
-            <div>
-              <span>STANDARD</span>
-              <strong>ERC-721</strong>
-            </div>
+      </div>
 
-            <div>
-              <span>EDITION</span>
-              <strong>1 of 1</strong>
-            </div>
-
-            <div>
-              <span>NETWORK</span>
-              <strong>Ethereum Sepolia</strong>
-            </div>
-          </div>
-
-          <div class="mint-panel">
-
-            <div class="panel-heading">
-              <span class="live-dot"></span>
-              NFT STATUS
-            </div>
-
-            <div class="wallet-row">
-              <span>WALLET</span>
-              <strong id="wallet">Not connected</strong>
-            </div>
-
-            <button id="connectButton" class="connect-button" type="button">
-              Connect MetaMask
-            </button>
-
-            <div class="ownership-row">
-              <span>CURRENT OWNER</span>
-              <strong id="nftOwner">Checking...</strong>
-            </div>
-
-            <button id="mintButton" class="mint-button" type="button" disabled>
-              Checking NFT status...
-            </button>
-
-            <p id="status" role="status" aria-live="polite">
-              Connect your wallet to view your NFT status.
-            </p>
-
-            <a
-              id="transactionLink"
-              target="_blank"
-              rel="noopener noreferrer"
-            ></a>
-
-          </div>
-
-          <a
-            class="explorer-link"
-            href="https://sepolia.etherscan.io/address/0x13ec6f9F139EC185c9fD266E324c9cdfC789F8FD"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View contract on Etherscan ↗
-          </a>
-
-        </div>
-      </section>
     </section>
 
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js"></script>
-  <script src="app.js"></script>
+  <script src="/app.js"></script>
+
 </body>
 </html>

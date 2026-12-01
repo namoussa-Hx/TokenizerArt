@@ -1,7 +1,9 @@
 {
-  "contractAddress": "0xcA1a6CC596c2788D67A9efa0fEfbe53B0210a86d",
+  "contractAddress": "0xCE8328aCE56DbF2Bd61dDeF60E646BC2Ac7e30d1",
   "chainId": 11155111,
   "network": "Ethereum Sepolia",
-  "explorer": "https://sepolia.etherscan.io/address/0xcA1a6CC596c2788D67A9efa0fEfbe53B0210a86d",
-  "deployer": "0xcF3a8A3E151a925E4573A2Af3fd78Eaf7B4FfcCF"
+  "deployer": "0xcF3a8A3E151a925E4573A2Af3fd78Eaf7B4FfcCF",
+  "transactionHash": "0x3c4a8f200db7e96e303c11b7bca3482d20abc6a4d5b4d09e0d30c4e3af8a9bac",
+  "blockNumber": 12250534,
+  "explorer": "https://sepolia.etherscan.io/address/0xCE8328aCE56DbF2Bd61dDeF60E646BC2Ac7e30d1"
 }
